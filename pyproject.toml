@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pirate-recon"
-version = "1.0.0"
+version = "1.1.0"
 description = "Social media marketing research CLI (TikTok, Reddit, YouTube) over the freeapi.so / Monid free social API"
 readme = "README.md"
 requires-python = ">=3.9"

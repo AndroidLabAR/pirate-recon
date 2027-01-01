@@ -1,26 +1,25 @@
-# pirate-recon v1.0.0 — أول إصدار عام
+# PirateRecon v1.1.0 — صفحة المشروع
 
-أداة سطر أوامر Python (بدون مكتبات خارجية) لأبحاث التسويق على السوشال ميديا عبر freeapi.so / Monid، على TikTok وReddit وYouTube بمفتاح واحد `MONID_KEY`.
+## الجديد
 
-## أبرز المزايا
+- صفحة مشروع ثلاثية اللغة (العربية والإنجليزية والصينية المبسطة) في `docs/index.html`، تُنشر عبر GitHub Pages من مجلد `/docs` دون خطوة بناء: https://androidlabar.github.io/pirate-recon/
+- بانر المشروع `docs/banner.svg` في أعلى README.
+- تحسينات صياغة عربية في مخرجات الأداة.
+- تقدير أمر `plan` يعرض عدد الـtranscripts حسب `--top` بدل رقم ثابت.
+- README باللغات الثلاث مع روابط متبادلة وقسم تشغيل على Android وTermux.
 
-- تغطية كل مسارات freeapi.so الـ17: بحث، بروفايل، منشورات، منشور واحد، تعليقات، وtranscript (عدا transcript لريديت).
-- سير عمل بحثي جاهز: `plan` ثم `recon` ثم `hooks` ثم `matrix` ثم `objections` ثم `gap`.
-- تفكيك hooks المنافسين من الـtranscripts وتصنيفها، ومقارنة متوسط المشاهدات لكل نمط مقابل خط الأساس.
-- صوت العميل من ريديت: بنك اعتراضات وأسئلة متكررة (فجوة الطلب).
-- فرز المؤثرين `vet` وتعليقات جمهور المنافس `poach`.
-- رصد الذكر `mentions` والفرق بين اللقطات `diff`، وتصدير CSV/JSON.
-- كاش SQLite محلي (transcripts لمدة 24 ساعة) وحدود محلية: 50/ساعة و200/يوم وميزانية فئات 120 بحث / 40 transcript / 40 تعليق.
-- يعمل على الجوال من Termux (Python 3.9+ وإنترنت ومفتاح Monid).
+## English
 
-## حدود صريحة
+- Trilingual project page (Arabic, English, Simplified Chinese) in `docs/index.html`, published via GitHub Pages from `/docs` with no build step: https://androidlabar.github.io/pirate-recon/
+- Project banner in the README, improved Arabic wording in tool output, and `plan` estimates that follow `--top`.
 
-- لا بيانات إعلانات ولا ديموغرافيا ولا تحليلات حسابك؛ أداة عينات لا زاحف كامل، والأرقام قد تكون متأخرة.
-- freeapi.so / Monid بوابة غير رسمية وليست API المنصات الرسمية؛ بعض أسماء البارامترات مفترضة بالقياس وموثقة في README، مع `DEBUG=1` و`PIRATE_PARAM_MAP` للتصحيح دون تعديل الكود.
-- للقراءة فقط: لا تنشر ولا تسجل دخول لأي حساب.
+## 简体中文
 
-## التحقق قبل الإصدار
+- 三语项目主页（阿拉伯语、英语、简体中文）位于 `docs/index.html`，通过 GitHub Pages 从 `/docs` 发布，无需构建：https://androidlabar.github.io/pirate-recon/
+- README 新增项目横幅，工具输出的阿拉伯语表述优化，`plan` 预估随 `--top` 变化。
 
-- 21 اختبار وحدة ناجحًا (`python3 -m unittest discover -s tests -v`)، كلها بدون شبكة وبمفتاح وهمي وHTTP مُحاكى.
-- فحص `--help` و`--version` و`plan` و`endpoints` بدون مفتاح: تعمل وتعرض الميزانية والمسارات.
-- لم يُختبر الاتصال الفعلي بخدمة Monid بمفتاح حقيقي، ولا التشغيل على جهاز Termux فعلي، في هذا الإصدار.
+## التحقق
+
+- 21 اختبار وحدة ناجحًا دون شبكة وبمفتاح وهمي.
+- `--version` يعرض `pirate-recon 1.1.0`، و`plan` يعمل دون مفتاح.
+- لم يُختبر الاتصال الفعلي بخدمة Monid بمفتاح حقيقي ولا التشغيل على جهاز Termux فعلي بعد.
