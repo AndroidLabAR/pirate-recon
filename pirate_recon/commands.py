@@ -68,7 +68,7 @@ class Ctx:
             return self.call(endpoint, logical, extra, ttl)
         except NotFound as e:
             if getattr(self.args, "verbose", False):
-                print(f"  (تخطي) {e}", file=sys.stderr)
+                print(f"  (تم التخطي) {e}", file=sys.stderr)
             return None
 
 
@@ -101,7 +101,7 @@ def cmd_plan(ctx: Ctx) -> None:
     u = ctx.store.usage()
     keys = len(ctx.client.keys)
     reset_min = int((next_utc_midnight() - time.time()) // 60)
-    print("الذخيرة اليومية (ميزانية الفئات):")
+    print("الميزانية اليومية حسب الفئة:")
     for k, v in BUDGET.items():
         used = u["by_category"].get(k, 0)
         print(f"  {k:12} {v:>4}   مستخدم اليوم: {used}")
@@ -109,7 +109,7 @@ def cmd_plan(ctx: Ctx) -> None:
     lookup = u["by_category"].get("lookup", 0)
     print(f"  {'lookup':12} {'—':>4}   مستخدم اليوم: {lookup}  (بروفايل/منشورات/فيديو — ضمن الحد اليومي فقط)")
     print()
-    print(f"الاستخدام الفعلي (محسوب محلياً، النتائج الفارغة لا تُحتسب):")
+    print(f"الاستخدام الفعلي (محسوب محليًا، النتائج الفارغة لا تُحتسب):")
     print(f"  آخر ساعة : {u['hour']}/{HOURLY * max(1, keys)}")
     print(f"  اليوم UTC: {u['day']}/{DAILY * max(1, keys)}  (إجمالي الأدوات المجانية {DAILY_TOTAL})")
     print(f"  فارغة/غير محتسبة اليوم: {u['uncounted_today']}")
@@ -119,7 +119,7 @@ def cmd_plan(ctx: Ctx) -> None:
     print(f"  الكاش: {total} رد ({empty} فارغ) في {ctx.store.path}")
     if a.niche:
         print(f"\nتقدير جولة كاملة على '{a.niche}':")
-        print("  recon ~3 | hooks ~2 + حتى top transcripts | objections 7 | gap 1 + حتى 10 تعليقات")
+        print(f"  recon ~3 | hooks ~2 + حتى {a.top} من النصوص المفرّغة | objections 7 | gap 1 + حتى 10 تعليقات")
         print("  vet 2 لكل حساب | poach 1 + حتى 10 تعليقات | mentions 3")
 
 
@@ -166,7 +166,7 @@ def cmd_recon(ctx: Ctx) -> None:
     reds = sorted([r for r in terrain if r["platform"] == "reddit"], key=lambda r: -r["likes"])
     print(f"عناصر: {len(terrain)} | حسابات: {len(creators)} | سبرديتات: {len(subs)}")
     if creators:
-        print("\nأعلى الحسابات تكراراً:")
+        print("\nالحسابات الأكثر تكرارًا:")
         for c, n in sorted(creators.items(), key=lambda x: -x[1])[:a.top]:
             print(f"  ×{n}  @{c}")
     if vids:
@@ -223,7 +223,7 @@ def cmd_hooks(ctx: Ctx) -> None:
         saved += 1
         tag = "" if source == "transcript" else " (من الوصف)"
         print(f"[{p:11}] {v['views']:>11,}  {first}{tag}")
-    print(f"\nمخزّن: {saved} hook. شغّل: pirate matrix")
+    print(f"\nمحفوظ: {saved} hook. شغّل: pirate matrix")
 
 
 # ---------------------------------------------------------------- matrix
@@ -233,7 +233,7 @@ def cmd_matrix(ctx: Ctx) -> None:
     rows_ = ctx.store.query(
         f"select pattern, count(*), avg(views), max(views) from hooks {where} group by pattern", args)
     if not rows_:
-        print("لا hooks مخزّنة. شغّل أولاً: pirate hooks \"<niche>\"")
+        print("لا توجد hooks محفوظة. شغّل أولًا: pirate hooks \"<niche>\"")
         return
     overall = ctx.store.query(f"select avg(views), count(*) from hooks {where}", args)[0]
     base = overall[0] or 0
@@ -244,7 +244,7 @@ def cmd_matrix(ctx: Ctx) -> None:
     for p, n, avg, mx in sorted(rows_, key=lambda r: -(r[2] or 0)):
         avg = avg or 0
         bar = "#" * int(round(avg / top_avg * 30))
-        verdict = "فائز" if avg >= base else "تحت خط الأساس — يُقتل"
+        verdict = "فائز" if avg >= base else "تحت خط الأساس — يُستبعد"
         print(f"{p:12} {n:>3} {fmt(avg):>11} {fmt(mx):>11}  {bar} {verdict}")
 
 
@@ -268,7 +268,7 @@ def cmd_objections(ctx: Ctx) -> None:
             n += 1
         found += n
         print(f"  {ph:16} {n}")
-    print(f"\nمخزّن: {found} — أعلى الاعتراضات:")
+    print(f"\nمحفوظ: {found} — أعلى الاعتراضات:")
     for ph, sub, t, s, u in ctx.store.query(
             "select phrase, sub, title, score, url from objections where niche=? and kind='objection'"
             " order by score desc limit ?", (niche, a.top)):
@@ -294,7 +294,7 @@ def cmd_gap(ctx: Ctx) -> None:
                 e["n"] += 1
                 e["likes"] += c["likes"]
     if not seen:
-        print("لم أجد أسئلة في التعليقات. جرّب نيشد أوسع أو --posts أكثر.")
+        print("لم أجد أسئلة في التعليقات. جرّب نيشًا أوسع أو --posts أكثر.")
         return
     ranked = sorted(seen.values(), key=lambda e: (-e["n"], -e["likes"]))[:a.top]
     ctx.store.execute("delete from gaps where niche=?", (niche,))
@@ -323,7 +323,7 @@ def cmd_vet(ctx: Ctx) -> None:
               f"تعليقات {prof['raw'].get('commentKarma', '?')}")
         print(f"  انضم: {prof['raw'].get('joinedAt', '?')} | موثّق: {'نعم' if prof['verified'] else 'لا'}")
         print(f"  النبذة: {prof['bio'][:200]}")
-        print("  ملاحظة: ريديت لا يعطي منشورات المستخدم في الأدوات المجانية؛ قيّم الحساب يدوياً.")
+        print("  ملاحظة: ريديت لا يعطي منشورات المستخدم في الأدوات المجانية؛ قيّم الحساب يدويًا.")
         ctx.store.execute(
             "insert into vetting(platform, handle, followers, median_views, max_views, min_views, engagement, spike, verdict, ts)"
             " values(?,?,?,?,?,?,?,?,?,?)", (plat, handle, prof["karma"], 0, 0, 0, 0, 0, "reddit-karma", time.time()))
@@ -368,7 +368,7 @@ def cmd_vet(ctx: Ctx) -> None:
     print(f"@{handle} [{plat}] {prof['display_name']}" + (" ✓" if prof["verified"] else ""))
     print(f"  متابعون: {fmt(followers)} | منشورات الحساب: {fmt(prof['posts_count'])} | مفحوص: {len(vs)}")
     print(f"  وسيط مشاهدات: {fmt(med)} | أعلى: {fmt(vs[-1])} | أدنى: {fmt(vs[0])}")
-    print(f"  تفاعل (إعجاب+تعليق)/مشاهدة: {engagement:.2%}")
+    print(f"  التفاعل (إعجاب + تعليق) / المشاهدات: {engagement:.2%}")
     if followers:
         print(f"  وسيط/متابعين: {ratio:.2%}")
     print(f"  تباين: {spike:.1f}x  → {verdict}")
@@ -410,7 +410,7 @@ def cmd_poach(ctx: Ctx) -> None:
                     total += 1
             if picked == 0 and cdata is not None:
                 print(f"  (لا تعليقات مفيدة) {target}")
-    print(f"\nمخزّن: {total} تعليق")
+    print(f"\nمحفوظ: {total} تعليق")
 
 
 # ---------------------------------------------------------------- mentions / diff
@@ -448,7 +448,7 @@ def cmd_diff(ctx: Ctx) -> None:
     else:
         prev = ctx.store.query("select n, ts, kind from snapshots where ref=? order by ts desc limit 2", (ref,))
     if len(prev) < 2:
-        print("لقطات غير كافية — كرر recon/mentions لنفس المرجع.")
+        print("لقطات غير كافية — كرّر recon أو mentions لنفس المرجع.")
         return
     if prev[0][2] != prev[1][2]:
         print(f"تنبيه: اللقطتان من نوعين مختلفين ({prev[1][2]} و {prev[0][2]}). استخدم --kind mentions أو --kind terrain.")

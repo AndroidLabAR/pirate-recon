@@ -283,7 +283,7 @@ class Client:
                 raise PirateError(f"طلب غير صالح (HTTP 400) على {endpoint}: {msg}. "
                                   "شغّل DEBUG=1 لرؤية الطلب الخام، وعدّل أسماء البارامترات عبر PIRATE_PARAM_MAP.")
             if status == 402:
-                raise PirateError(f"البوابة طلبت رصيداً (HTTP 402): {msg}. تأكد أن المسار مجاني وأن maxCost=0.")
+                raise PirateError(f"البوابة طلبت رصيدًا (HTTP 402): {msg}. تأكد أن المسار مجاني وأن maxCost=0.")
             if status == 410:
                 raise PirateError(f"المسار أُلغي من البوابة (HTTP 410): {endpoint}")
             raise PirateError(f"HTTP {status} على {endpoint}: {msg}")

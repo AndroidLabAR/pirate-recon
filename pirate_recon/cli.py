@@ -34,7 +34,7 @@ EPILOG = """الترتيب الإلزامي:
 
 
 def _common(sp: argparse.ArgumentParser) -> None:
-    sp.add_argument("--db", default=argparse.SUPPRESS, help="مسار قاعدة البيانات (افتراضي pirate.db أو PIRATE_DB)")
+    sp.add_argument("--db", default=argparse.SUPPRESS, help="مسار قاعدة البيانات (افتراضيًا pirate.db أو PIRATE_DB)")
     sp.add_argument("--refresh", action="store_true", help="تجاهل الكاش")
     sp.add_argument("--wait", action="store_true", help="انتظر بدل التوقف عند بلوغ حد الساعة")
     sp.add_argument("-v", "--verbose", action="store_true", help="اعرض النتائج المتخطاة (404)")
@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pirate", description="أداة استطلاع تسويقي: TikTok / Reddit / YouTube عبر freeapi.so (Monid)",
                                 epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version=f"pirate-recon {__version__}")
-    p.add_argument("--db", help="مسار قاعدة البيانات (افتراضي pirate.db أو PIRATE_DB)")
+    p.add_argument("--db", help="مسار قاعدة البيانات (افتراضيًا pirate.db أو PIRATE_DB)")
     s = p.add_subparsers(dest="cmd", required=True, metavar="command")
 
     def research(name, help_):
@@ -55,15 +55,15 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--days", type=int, default=30, help="نافذة زمنية بالأيام (تُحوّل إلى postedWithin)")
         sp.add_argument("--plat", default=None, help="tiktok | youtube | reddit | all أو قائمة بفواصل")
         sp.add_argument("--handle", help="الحساب (vet)")
-        sp.add_argument("--brand", help="بديل عن الاسم الموضعي (mentions/diff)")
-        sp.add_argument("--competitor", help="بديل عن الاسم الموضعي (poach)")
-        sp.add_argument("--ref", help="بديل عن الاسم الموضعي (diff)")
+        sp.add_argument("--brand", help="بديل عن كتابة الاسم بعد الأمر (mentions/diff)")
+        sp.add_argument("--competitor", help="بديل عن كتابة الاسم بعد الأمر (poach)")
+        sp.add_argument("--ref", help="بديل عن كتابة الاسم بعد الأمر (diff)")
         return sp
 
     research("plan", "يعرض الميزانية اليومية والاستخدام الفعلي")
     research("recon", "خريطة أعلى الحسابات والفيديوهات والسبرديتات")
     sp = research("hooks", "يسحب transcripts لأعلى الفيديوهات ويصنف أول جملة (الـhook)")
-    sp.add_argument("--lang", help="لغة الترجمة ليوتيوب (language)")
+    sp.add_argument("--lang", help="لغة النص المفرّغ في يوتيوب (language)")
     research("matrix", "متوسط المشاهدات لكل نمط hook مقابل خط الأساس")
     sp = research("objections", "بنك الاعتراضات من ريديت")
     sp.add_argument("--phrases", help="عبارات مخصصة مفصولة بفواصل")
@@ -77,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = research("export", "تصدير الجداول CSV/JSON")
     sp.add_argument("--what", choices=sorted(EXPORTS), default="hooks")
     sp.add_argument("--format", choices=["csv", "json"], default="csv")
-    sp.add_argument("-o", "--output", help="ملف الإخراج (افتراضي stdout)")
+    sp.add_argument("-o", "--output", help="ملف الإخراج (افتراضيًا stdout)")
 
     raw_help = {
         "search": "بحث خام: pirate search tiktok 'meal prep' --sort views --days 30",
