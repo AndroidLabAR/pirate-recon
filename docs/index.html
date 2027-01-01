@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pirate-recon</title>
+<meta name="description" content="أداة أبحاث تسويقية لتيك توك وريديت ويوتيوب من سطر الأوامر.">
+<meta name="theme-color" content="#07080c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080c;
+    --fg: #e8ecf4;
+    --muted: #8b93a7;
+    --line: rgba(255,255,255,.08);
+    --teal: #2ee6c5;
+    --cyan: #4cc9f0;
+    --purple: #a78bfa;
+    --glass: rgba(16,18,27,.72);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans Arabic", "Noto Sans SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--fg);
+    font-family: var(--sans);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(46,230,197,.13), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(167,139,250,.14), transparent 60%),
+      var(--bg);
+    transition: opacity .25s ease;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 20%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 20%, #000 30%, transparent 75%);
+    pointer-events: none;
+  }
+  body.switching { opacity: .35; }
+  html[lang="zh"] body { --sans: "Noto Sans SC", system-ui, sans-serif; }
+  html[lang="en"] body { --sans: "JetBrains Mono", "IBM Plex Sans Arabic", system-ui, sans-serif; }
+
+  .wrap { position: relative; width: min(880px, 100%); margin: 0 auto; padding: 0 20px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 0; gap: 12px; }
+  .brand { font-family: var(--mono); font-weight: 600; font-size: 15px; letter-spacing: .02em; direction: ltr; }
+  .brand span { color: var(--teal); }
+  .langs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); direction: ltr; }
+  .langs button {
+    border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    font: 500 12px var(--mono); padding: 5px 10px; border-radius: 999px;
+  }
+  .langs button[aria-pressed="true"] { background: rgba(46,230,197,.14); color: var(--teal); }
+
+  main { padding: 64px 0 40px; text-align: center; }
+  h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(34px, 8vw, 60px);
+    letter-spacing: -.02em;
+    direction: ltr;
+    background: linear-gradient(90deg, #fff 20%, var(--teal) 60%, var(--purple));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tagline { margin: 16px auto 0; max-width: 560px; color: #c3c9d8; font-size: clamp(16px, 2.4vw, 19px); line-height: 1.8; }
+
+  .term {
+    margin: 40px auto 0;
+    text-align: left;
+    direction: ltr;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 0 1px rgba(46,230,197,.05), 0 30px 80px -30px rgba(76,201,240,.25), 0 0 60px -20px rgba(167,139,250,.25);
+    overflow: hidden;
+  }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .bar .title { margin-inline-start: 8px; font: 400 12px var(--mono); color: var(--muted); }
+  .screen {
+    margin: 0; padding: 18px 18px 8px;
+    min-height: 250px;
+    font: 400 13.5px/1.75 var(--mono);
+    white-space: pre-wrap; word-break: break-word;
+    color: #d6dbe7;
+  }
+  .screen .p { color: var(--teal); }
+  .screen .c { color: #fff; }
+  .screen .o { color: #9aa3b8; }
+  .screen bdi[dir="rtl"] { display: block; direction: rtl; text-align: right; unicode-bidi: isolate; }
+  .screen .h { color: var(--purple); }
+  .screen .tag { color: #6b7388; font-style: italic; }
+  .cursor { display: inline-block; width: .6em; height: 1.05em; vertical-align: -.18em; background: var(--teal); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .inputrow { display: flex; align-items: center; gap: 10px; padding: 10px 18px 14px; border-top: 1px dashed var(--line); }
+  .inputrow .p { color: var(--purple); font: 600 13.5px var(--mono); }
+  .inputrow input {
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: 0;
+    color: var(--fg); font: 400 13.5px var(--mono);
+    padding: 6px 0;
+  }
+  .inputrow input::placeholder { color: #5f677a; }
+  .reply { padding: 0 18px 14px; font: 400 13px/1.7 var(--sans); color: var(--cyan); min-height: 0; }
+  .reply:empty { display: none; }
+  .reply[dir="rtl"] { text-align: right; }
+  .reply[dir="ltr"] { text-align: left; }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; }
+  .install {
+    display: flex; align-items: center; gap: 10px;
+    direction: ltr;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(255,255,255,.03);
+    padding: 10px 12px 10px 14px;
+    font: 400 13px var(--mono); color: #d6dbe7;
+    max-width: 100%;
+  }
+  .install code { overflow-wrap: anywhere; word-break: break-all; }
+  .install .d { flex: none; }
+  .copy { flex: none; }
+  .install .d { color: var(--teal); }
+  .copy { border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--muted); border-radius: 7px; padding: 4px 9px; font: 500 11px var(--mono); cursor: pointer; }
+  .copy:hover { color: var(--teal); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 10px;
+    background: linear-gradient(90deg, var(--teal), var(--cyan));
+    color: #04110e; font-weight: 600; font-size: 14px; text-decoration: none;
+    box-shadow: 0 10px 30px -12px rgba(46,230,197,.6);
+  }
+  .btn:hover { filter: brightness(1.08); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 72px 0 0; }
+  .feat { padding: 18px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.02); }
+  .feat b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .feat span { color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+  .feat:nth-child(1) b { color: var(--teal); }
+  .feat:nth-child(2) b { color: var(--cyan); }
+  .feat:nth-child(3) b { color: var(--purple); }
+
+  footer { padding: 56px 0 32px; text-align: center; color: #5f677a; font-size: 12.5px; line-height: 1.8; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    main { padding-top: 44px; }
+    .features { grid-template-columns: 1fr; margin-top: 52px; }
+    .screen { font-size: 12.5px; min-height: 230px; padding: 14px 14px 6px; }
+    .inputrow { padding: 8px 14px 12px; }
+    .actions { flex-direction: column; }
+    .install { width: 100%; justify-content: space-between; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span>▸</span> pirate-recon</div>
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="ar">AR</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+    </header>
+
+    <main>
+      <h1>pirate-recon</h1>
+      <p class="tagline" data-i18n="tagline"></p>
+
+      <div class="term" role="region" aria-label="terminal">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">pirate — zsh</span></div>
+        <pre class="screen" id="screen" aria-live="off"></pre>
+        <div class="inputrow">
+          <span class="p">❯</span>
+          <input id="langInput" type="text" autocomplete="off" spellcheck="false" aria-label="language input">
+        </div>
+        <div class="reply" id="reply"></div>
+      </div>
+
+      <div class="actions">
+        <div class="install"><span class="d">$</span><code id="installCmd">pip install git+https://github.com/AndroidLabAR/pirate-recon.git</code><button class="copy" id="copyBtn" type="button"></button></div>
+        <a class="btn" id="ghBtn" href="https://github.com/AndroidLabAR/pirate-recon" target="_blank" rel="noopener"></a>
+      </div>
+
+      <div class="features">
+        <div class="feat"><b data-i18n="f1t"></b><span data-i18n="f1d"></span></div>
+        <div class="feat"><b data-i18n="f2t"></b><span data-i18n="f2d"></span></div>
+        <div class="feat"><b data-i18n="f3t"></b><span data-i18n="f3d"></span></div>
+      </div>
+    </main>
+
+    <footer>
+      <div data-i18n="footer"></div>
+      <div data-i18n="disclaimer"></div>
+    </footer>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- i18n dictionary ----------
+  var I18N = {
+    ar: {
+      dir: "rtl",
+      title: "pirate-recon — أبحاث تسويقية من سطر الأوامر",
+      tagline: "افهم منافسيك واستمع إلى عملائك على تيك توك وريديت ويوتيوب، من الطرفية وبمفتاح واحد.",
+      placeholder: "اكتب هنا بأي لغة…",
+      copy: "نسخ",
+      copied: "تم النسخ",
+      github: "عرض على GitHub",
+      f1t: "TikTok · Reddit · YouTube",
+      f1d: "17 مسارًا: بحث، بروفايلات، منشورات، تعليقات، ونصوص مفرّغة.",
+      f2t: "الباقة المجانية",
+      f2d: "50 طلبًا في الساعة و200 في اليوم، مع ميزانية يومية لكل فئة.",
+      f3t: "ذاكرة مؤقتة ذكية",
+      f3d: "تحفظ الردود محليًا، والنصوص المفرّغة لمدة 24 ساعة، فلا يتكرر الطلب.",
+      footer: "مرخّص برخصة MIT · pirate-recon",
+      disclaimer: "freeapi.so بوابة غير رسمية، وأنت مسؤول عن شروط استخدامها واستقرارها.",
+      detected: "تم اكتشاف العربية. تم تغيير لغة الصفحة.",
+      sample: "مخرجات تجريبية",
+      out: {
+        plan: ["الميزانية اليومية حسب الفئة:", "  search        120", "  transcript     40", "  comments       40", "  آخر ساعة: 3/50   اليوم: 12/200"],
+        recon: ["# خريطة: meal prep", "عناصر: 47 | حسابات: 19 | subreddits: 6", "    512,300  [tiktok ] @mealprepqueen   وجبات أسبوع كامل في ساعة", "    248,900  [youtube] @fitfoodie       جرّبت تحضير الوجبات 30 يومًا"],
+        hooks: ["[provocation]     512,300  توقف عن شراء علب تحضير الوجبات.", "[promise   ]     248,900  كيف تحضّر وجبات أسبوع كامل في ساعة.", "", "محفوظ: 8 hooks. شغّل: pirate matrix"],
+        vet: ["@someone [tiktok]", "  متابعون: 84,200 | منشورات الحساب: 312 | مفحوص: 30", "  وسيط المشاهدات: 21,400 | الأعلى: 190,300 | الأدنى: 4,120", "  التفاعل / المشاهدات: 6.40%", "  التباين: 8.9x  ← اشتباه"],
+        exp: ["niche,platform,url,line,pattern,views", "meal prep,tiktok,https://…/video/1,توقف عن شراء علب…,provocation,512300"]
+      }
+    },
+    en: {
+      dir: "ltr",
+      title: "pirate-recon — social marketing research from the terminal",
+      tagline: "Understand competitors and hear your customers on TikTok, Reddit and YouTube, from the terminal with one key.",
+      placeholder: "type here in any language…",
+      copy: "copy",
+      copied: "copied",
+      github: "View on GitHub",
+      f1t: "TikTok · Reddit · YouTube",
+      f1d: "17 endpoints: search, profiles, posts, comments and transcripts.",
+      f2t: "Free tier",
+      f2d: "50 calls an hour and 200 a day, with a daily budget per category.",
+      f3t: "Smart cache",
+      f3d: "Responses are stored locally, transcripts for 24 hours, so calls aren't repeated.",
+      footer: "MIT License · pirate-recon",
+      disclaimer: "freeapi.so is an unofficial gateway; you are responsible for its terms and stability.",
+      detected: "English detected. Page language switched.",
+      sample: "example output",
+      out: {
+        plan: ["Daily budget by category:", "  search        120", "  transcript     40", "  comments       40", "  last hour: 3/50   today: 12/200"],
+        recon: ["# map: meal prep", "items: 47 | creators: 19 | subreddits: 6", "    512,300  [tiktok ] @mealprepqueen   a full week of meals in one hour", "    248,900  [youtube] @fitfoodie       I tried meal prep for 30 days"],
+        hooks: ["[provocation]     512,300  Stop buying meal prep containers.", "[promise   ]     248,900  How to prep a full week of meals in one hour.", "", "saved: 8 hooks. run: pirate matrix"],
+        vet: ["@someone [tiktok]", "  followers: 84,200 | account posts: 312 | checked: 30", "  median views: 21,400 | max: 190,300 | min: 4,120", "  engagement / views: 6.40%", "  spread: 8.9x  → suspicious"],
+        exp: ["niche,platform,url,line,pattern,views", "meal prep,tiktok,https://…/video/1,Stop buying meal prep…,provocation,512300"]
+      }
+    },
+    zh: {
+      dir: "ltr",
+      title: "pirate-recon — 终端里的社媒营销调研工具",
+      tagline: "在终端里用一个密钥，分析 TikTok、Reddit 和 YouTube 上的竞争对手，倾听客户的声音。",
+      placeholder: "在此输入任意语言…",
+      copy: "复制",
+      copied: "已复制",
+      github: "在 GitHub 上查看",
+      f1t: "TikTok · Reddit · YouTube",
+      f1d: "17 个接口：搜索、主页、帖子、评论和字幕文本。",
+      f2t: "免费额度",
+      f2d: "每小时 50 次、每天 200 次，并按类别设置每日预算。",
+      f3t: "智能缓存",
+      f3d: "响应保存在本地，字幕文本缓存 24 小时，避免重复请求。",
+      footer: "MIT 许可证 · pirate-recon",
+      disclaimer: "freeapi.so 是非官方网关，其条款与稳定性由使用者自行负责。",
+      detected: "检测到中文，页面语言已切换。",
+      sample: "示例输出",
+      out: {
+        plan: ["每日分类预算：", "  search        120", "  transcript     40", "  comments       40", "  最近一小时：3/50   今天：12/200"],
+        recon: ["# 概览：meal prep", "条目：47 | 创作者：19 | subreddits：6", "    512,300  [tiktok ] @mealprepqueen   一小时备好一周的餐", "    248,900  [youtube] @fitfoodie       我尝试了 30 天备餐"],
+        hooks: ["[provocation]     512,300  别再买备餐盒了。", "[promise   ]     248,900  如何在一小时内备好一周的餐。", "", "已保存：8 条 hook。运行：pirate matrix"],
+        vet: ["@someone [tiktok]", "  粉丝：84,200 | 作品数：312 | 已检查：30", "  播放中位数：21,400 | 最高：190,300 | 最低：4,120", "  互动 / 播放：6.40%", "  波动：8.9x  → 可疑"],
+        exp: ["niche,platform,url,line,pattern,views", "meal prep,tiktok,https://…/video/1,别再买备餐盒…,provocation,512300"]
+      }
+    }
+  };
+
+  var STEPS = [
+    { cmd: 'pirate plan', key: "plan" },
+    { cmd: 'pirate recon "meal prep" --top 20', key: "recon" },
+    { cmd: 'pirate hooks "meal prep" --top 8', key: "hooks" },
+    { cmd: 'pirate vet --handle someone --plat tiktok', key: "vet" }
+  ];
+
+  var STORE_KEY = "pirate-recon-lang";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lang = "en";
+  var timers = [];
+  var runId = 0;
+
+  function stored() {
+    try { var v = localStorage.getItem(STORE_KEY); return I18N[v] ? v : null; } catch (e) { return null; }
+  }
+  function persist(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) {} }
+
+  function fromBrowser() {
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+    for (var i = 0; i < list.length; i++) {
+      var l = String(list[i] || "").toLowerCase();
+      if (l.indexOf("ar") === 0) return "ar";
+      if (l.indexOf("zh") === 0) return "zh";
+      if (l.indexOf("en") === 0) return "en";
+    }
+    return "en";
+  }
+
+  function detectScript(text) {
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if ((c >= 0x0600 && c <= 0x06FF) || (c >= 0x0750 && c <= 0x077F) || (c >= 0x08A0 && c <= 0x08FF) ||
+          (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) return "ar";
+      if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0xF900 && c <= 0xFAFF)) return "zh";
+    }
+    if (/[A-Za-z]/.test(text)) return "en";
+    return null;
+  }
+
+  function outLine(l) {
+    var rtl = /[\u0600-\u06FF]/.test(l);
+    return '<bdi' + (rtl ? ' dir="rtl"' : '') + '>' + esc(l) + '</bdi>';
+  }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function applyLang(next, animate) {
+    if (!I18N[next]) return;
+    var changed = next !== lang;
+    lang = next;
+    var t = I18N[lang];
+    var doApply = function () {
+      var html = document.documentElement;
+      html.lang = lang;
+      html.dir = t.dir;
+      document.title = t.title;
+      document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t[el.getAttribute("data-i18n")]; });
+      document.getElementById("langInput").placeholder = t.placeholder;
+      document.getElementById("copyBtn").textContent = t.copy;
+      document.getElementById("ghBtn").textContent = t.github;
+      document.querySelectorAll(".langs button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+      });
+      startTerminal();
+    };
+    if (animate && changed && !reduceMotion) {
+      document.body.classList.add("switching");
+      setTimeout(function () { doApply(); document.body.classList.remove("switching"); }, 220);
+    } else {
+      doApply();
+    }
+  }
+
+  // ---------- terminal animation ----------
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+  function startTerminal() {
+    clearTimers();
+    var id = ++runId;
+    var screen = document.getElementById("screen");
+    screen.innerHTML = "";
+    var t = I18N[lang];
+
+    if (reduceMotion) {
+      var html = "";
+      STEPS.forEach(function (s) {
+        html += '<span class="p">$</span> <span class="c">' + esc(s.cmd) + '</span>\n';
+        html += '<span class="tag"># ' + esc(t.sample) + '</span>\n';
+        html += '<span class="o">' + t.out[s.key].map(outLine).join("\n") + '</span>\n\n';
+      });
+      html += '<span class="p">$</span> <span class="cursor"></span>';
+      screen.innerHTML = html;
+      return;
+    }
+
+    var history = "";
+    var step = 0;
+
+    function typeStep() {
+      if (id !== runId) return;
+      if (step >= STEPS.length) {
+        later(function () { if (id === runId) { history = ""; screen.innerHTML = ""; step = 0; typeStep(); } }, 6000);
+        screen.innerHTML = history + '<span class="p">$</span> <span class="cursor"></span>';
+        return;
+      }
+      var s = STEPS[step];
+      var i = 0;
+      (function tick() {
+        if (id !== runId) return;
+        i++;
+        screen.innerHTML = history + '<span class="p">$</span> <span class="c">' + esc(s.cmd.slice(0, i)) + '</span><span class="cursor"></span>';
+        if (i < s.cmd.length) { later(tick, 45 + Math.random() * 40); }
+        else { later(showOutput, 450); }
+      })();
+
+      function showOutput() {
+        if (id !== runId) return;
+        var lines = I18N[lang].out[s.key];
+        history += '<span class="p">$</span> <span class="c">' + esc(s.cmd) + '</span>\n';
+        history += '<span class="tag"># ' + esc(I18N[lang].sample) + '</span>\n';
+        var n = 0;
+        (function line() {
+          if (id !== runId) return;
+          if (n < lines.length) {
+            history += '<span class="o">' + outLine(lines[n]) + '</span>\n';
+            n++;
+            screen.innerHTML = history + '<span class="cursor"></span>';
+            later(line, 120);
+          } else {
+            history += "\n";
+            step++;
+            later(typeStep, 1600);
+          }
+        })();
+      }
+    }
+    typeStep();
+  }
+
+  // ---------- events ----------
+  document.querySelectorAll(".langs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-lang");
+      persist(v);
+      document.getElementById("reply").textContent = "";
+      applyLang(v, true);
+    });
+  });
+
+  var input = document.getElementById("langInput");
+  var reply = document.getElementById("reply");
+  var lastDetected = null;
+  input.addEventListener("input", function () {
+    var d = detectScript(input.value);
+    if (!d) { if (!input.value) reply.textContent = ""; return; }
+    reply.dir = I18N[d].dir;
+    reply.textContent = I18N[d].detected;
+    if (d !== lang && d !== lastDetected) {
+      persist(d);
+      applyLang(d, true);
+    }
+    lastDetected = d;
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var text = "pip install git+https://github.com/AndroidLabAR/pirate-recon.git";
+    var btn = document.getElementById("copyBtn");
+    var done = function () { btn.textContent = I18N[lang].copied; setTimeout(function () { btn.textContent = I18N[lang].copy; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); }
+    else { done(); }
+  });
+
+  var q = (location.search.match(/[?&]lang=(ar|en|zh)/) || [])[1];
+  applyLang(q || stored() || fromBrowser(), false);
+})();
+</script>
+</body>
+</html>
