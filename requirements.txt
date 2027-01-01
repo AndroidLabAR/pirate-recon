@@ -1,0 +1,2 @@
+# لا توجد اعتماديات خارجية — المكتبة القياسية في Python 3.9+ فقط.
+# No third-party dependencies; Python 3.9+ standard library only.

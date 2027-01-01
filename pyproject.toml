@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pirate-recon"
+version = "1.0.0"
+description = "Social media marketing research CLI (TikTok, Reddit, YouTube) over the freeapi.so / Monid free social API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "pirate-recon contributors" }]
+keywords = ["tiktok", "reddit", "youtube", "marketing", "research", "monid", "freeapi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.scripts]
+pirate = "pirate_recon.cli:main"
+
+[tool.setuptools]
+packages = ["pirate_recon"]
+py-modules = ["pirate"]
